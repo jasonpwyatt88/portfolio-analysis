@@ -16,3 +16,7 @@ data/raw/
 
 # Local drafts
 *.pages
+
+# Generated data (Yahoo Finance prices; rebuilt by notebooks/data_collection.ipynb)
+data/*.csv
+data/*.db

@@ -1,14 +1,15 @@
 # Power BI -> Tableau Public migration notes
 
-Power BI Desktop is Windows-only; this project now targets **Tableau Public** on Mac.
-`trading_performance.pbix` is kept in this folder as a reference for the measure logic
-below (open it on a Windows machine, or just read this file) but is no longer the live
-dashboard.
+Power BI Desktop is Windows-only, so the dashboard for this project is being rebuilt in
+**Tableau Public** on Mac. The original Power BI file was removed because it was built on the
+pre-replacement ticker universe; its measure logic is preserved below.
 
 ## Data source
 
-Connect Tableau Public directly to `data/stock_data.csv` (all 110 tickers, long format)
-and `data/benchmark_data.csv` (SPY). No database driver needed — Tableau reads CSV natively.
+Run `notebooks/data_collection.ipynb` first to generate the data files (they are not
+committed). Then connect Tableau Public directly to `data/stock_data.csv` (all 110 tickers,
+long format) and `data/benchmark_data.csv` (SPY). No database driver needed; Tableau reads
+CSV natively.
 
 ## Measures, ported from the original DAX
 

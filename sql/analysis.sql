@@ -3,10 +3,8 @@
 -- Analysis views built on top of schema.sql. Run this AFTER schema.sql and
 -- after the notebook has loaded data.
 --
--- These recreate the views your old script was dropping (vw_monthly_volatility,
--- vw_portfolio_overview, vw_monthly_summary) but that were never actually
--- defined anywhere in the file -- that logic likely got lost during one of the
--- error-driven rewrites. Rebuilt here from scratch, each with a stated purpose.
+-- Monthly return, monthly volatility and an equal-weighted sector overview.
+-- vw_portfolio_overview feeds the sector portfolios in notebooks/analysis.ipynb.
 -- ============================================================================
 
 DROP VIEW IF EXISTS vw_monthly_returns;
@@ -26,7 +24,7 @@ WHERE Daily_return IS NOT NULL
 GROUP BY Ticker, strftime('%Y-%m', Date);
 
 -- Monthly volatility (std dev of daily returns) per ticker -- the risk side
--- of the risk/return picture the dashboard should be pairing this with.
+-- of the risk/return picture.
 CREATE VIEW vw_monthly_volatility AS
 SELECT
     Ticker,

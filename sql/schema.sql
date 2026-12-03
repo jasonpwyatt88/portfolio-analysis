@@ -4,9 +4,9 @@
 --
 -- Why SQLite (not SQL Server, which the project used originally):
 --   - No server/instance to install, start, or troubleshoot connection strings for
---   - The .db file travels with the repo, so anyone can clone + run without setup
---   - Everything here (tables, views, window functions) has a direct SQL Server
---     equivalent if you later want to port it over (see notebooks/README notes).
+--   - The database is a single local file that the data_collection notebook
+--     rebuilds from scratch
+--   - Everything here (tables, views) has a direct SQL Server equivalent
 --
 -- Run via: sqlite3 data/stock_data.db < sql/schema.sql
 -- (or executed automatically from the data_collection notebook)
@@ -66,7 +66,7 @@ SELECT
 FROM benchmark_data;
 
 -- Stock daily returns joined against the benchmark for the same date —
--- the main view Power BI / analysis queries should read from
+-- the main view dashboard and analysis queries should read from
 CREATE VIEW vw_daily_returns AS
 SELECT
     s.Date,
