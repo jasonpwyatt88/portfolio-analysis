@@ -6,6 +6,19 @@ determining whether the selected stocks across the sectors will outperform the m
 110 tickers, 11 GICS-style sectors, 10 tickers each, daily adjusted closes from
 2020-01-02 to 2026-08-21 (183,480 rows), benchmarked against SPY.
 
+**Tools:** Python (pandas, NumPy, matplotlib), SQLite and SQL views, Jupyter, yfinance.
+Tableau Public dashboard planned.
+
+## Results at a glance
+
+| Question | Answer |
+|---|---|
+| How many of 11 sectors beat SPY on total return? | 7 |
+| How many beat SPY on Sharpe ratio (risk-adjusted)? | 2 (Information Technology, Health Care) |
+| Did an equal-weighted basket of all 110 stocks (EW110) beat SPY? | Yes: 178% vs 159% total return, Sharpe 0.90 vs 0.81 |
+| Do past winners keep winning? | No. In-sample vs out-of-sample Sharpe rank correlation across 2,047 sector combinations: 0.117 |
+| Where did the best 2020–2023 combination finish in 2024–2026? | 1,190th of 2,047 |
+
 ---
 
 ## What I found
@@ -31,7 +44,7 @@ the best sector in sample, finished 1,924th, in the bottom 6% out of sample.
 
 Seven of the sectors beat SPY on total return. Health Care was almost identical to SPY.
 Information Technology is an outlier with 438% total return. The EW110 benchmark at 178% sits
-above SPY and all other sectors except five.
+above SPY and six of the sectors, and below the other five.
 
 This is the compounded measure — what a holder would actually have ended up with.
 
@@ -39,10 +52,10 @@ This is the compounded measure — what a holder would actually have ended up wi
 
 ![Annualised return vs annualised volatility by sector](reports/figures/risk_return.png)
 
-The EW110 and SPY were the benchmarks. In this graph, it depicts the annualised return against
-the annualised volatility. As you can see, all sectors that outperformed the benchmarks in
-annualised returns had higher volatility. The price of their performance was risk. As you can
-also see, the two sectors with lower risk also had lower returns. EW110 beat SPY on both Sharpe
+This chart plots each sector's annualised return against its annualised volatility, with EW110
+and SPY as the benchmarks. Every sector that outperformed the benchmarks on annualised return
+also had higher volatility: the price of the extra performance was risk. The two sectors with
+lower risk than the benchmarks also had lower returns. EW110 beat SPY on both Sharpe
 and annualised return, and beat 10 of the 11 sectors on Sharpe, meaning it may be a lower risk,
 higher return alternative to SPY.
 
@@ -54,9 +67,9 @@ anything plotted above it beat SPY on risk-adjusted terms.
 
 ![In-sample vs out-of-sample Sharpe for all 2,047 sector combinations](reports/figures/is_vs_oos_sharpe.png)
 
-This depicts that the 10 best in the sample from January 2020 to December 2023 did not hold up
-as the best from January 2024 to August 2026. Only two of the 10 sample winners finished above
-the line.
+The 10 best combinations from January 2020 to December 2023 did not stay the best from January
+2024 to August 2026. Only two of the 10 in-sample winners finished above the dashed line, which
+marks simply holding all 11 sectors equally.
 
 The Spearman rank correlation between in-sample and out-of-sample Sharpe across all 2,047
 combinations is 0.117 — close to no relationship at all. The median out-of-sample rank of the
@@ -83,9 +96,9 @@ sectors along for the ride.
 
 ![Correlation matrix of daily returns across the 11 sectors](reports/figures/winner_correlation.png)
 
-This shows the correlation between different sectors. It is evident that sectors that affect each
-other move together, as depicted by the higher correlation index where they intersect in this
-matrix. IT, which is the least correlated of the 5 winners, failed the hardest out of sample.
+This matrix shows how closely each pair of sectors' daily returns move together. The five
+sectors that beat EW110 (in bold) are more correlated with each other than the universe as a
+whole. IT, the least correlated of the five winners, also fell hardest out of sample.
 
 Average pairwise correlation is 0.646 among the sectors that beat EW110, against 0.578 across all
 eleven — so a basket of past winners is less diversified than a random basket. Financials,
@@ -164,13 +177,11 @@ would repeat it across rolling windows.
 | Path | What it is |
 |---|---|
 | `notebooks/data_collection.ipynb` | Downloads prices from Yahoo Finance, reshapes to long format, computes daily returns, builds and loads the SQLite database, runs structural checks |
-| `notebooks/analysis.ipynb` | The analysis: sector performance, the 2,047-combination out-of-sample test, correlation, and the three figures |
+| `notebooks/analysis.ipynb` | The analysis: sector performance, the 2,047-combination out-of-sample test, correlation, and the four figures |
 | `sql/schema.sql` | Table definitions and two base views |
 | `sql/analysis.sql` | Monthly return, monthly volatility and sector overview views |
-| `data/stock_data.csv` | Long-format price and daily return data, all 110 tickers |
-| `data/benchmark_data.csv` | SPY price and daily return |
-| `data/stock_data.db` | SQLite database — 4 tables, 5 views, populated |
-| `reports/figures/` | The three figures used above |
+| `data/` | Created by the collection notebook (not committed): `stock_data.csv`, `benchmark_data.csv` and the SQLite database `stock_data.db` with 4 tables and 5 views |
+| `reports/figures/` | The four figures used above |
 | `dashboard/tableau_migration_notes.md` | Measure logic for a planned Tableau build |
 
 ### Database schema
@@ -203,8 +214,8 @@ pip install -r requirements.txt
 ```
 
 Then run `notebooks/data_collection.ipynb` top to bottom, followed by
-`notebooks/analysis.ipynb`. The collection notebook rebuilds `data/` from scratch — delete the
-three files in `data/` first if you want to prove it.
+`notebooks/analysis.ipynb`. The price data comes from Yahoo Finance and is not committed to this
+repo, so the collection notebook downloads it and builds `data/` from scratch.
 
 The collection notebook ends in a set of assertions rather than printed output: every ticker
 present, every ticker with the same number of trading days, zero null prices, exactly one null
